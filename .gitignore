@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Environment & IDE
+.env
+.vscode/
+.idea/
+.DS_Store
+
+# Generated artifacts (models & large cached raw csv if regenerated)
+models/*.joblib
+data/online_retail.csv
+data/uploaded_*.csv
+*.log
