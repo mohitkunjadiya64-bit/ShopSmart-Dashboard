@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopSmart — Customer Shopping Behaviour Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">ShopSmart</div>
+          <div class="brand-tag">Shop better, Grow Smarter</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="sidebarNav">
+        <button class="nav-item active" data-tab="dashboard">
+          <span class="nav-ico">🏠</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="sales">
+          <span class="nav-ico">📈</span>
+          <span>Sales</span>
+        </button>
+        <button class="nav-item" data-tab="customers">
+          <span class="nav-ico">👥</span>
+          <span>Customers</span>
+          <span class="nav-pill">ML</span>
+        </button>
+        <button class="nav-item" data-tab="products">
+          <span class="nav-ico">📦</span>
+          <span>Products</span>
+        </button>
+        <button class="nav-item" data-tab="reports">
+          <span class="nav-ico">📊</span>
+          <span>Reports</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <span class="nav-ico">⚙️</span>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-dot-row">
+          <span class="live-dot"></span>
+          <span id="sidebarDatasetMeta">Loading real data...</span>
+        </div>
+        <div class="sidebar-sub" id="sidebarDateRange">UCI Online Retail</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div>
+          <h1 id="pageTitle">Customer Shopping Behaviour Dashboard</h1>
+          <p class="subtitle" id="pageSubtitle">Understand your customers. Grow your business.</p>
+        </div>
+        <div class="header-controls">
+          <select id="periodFilter" class="control-select" title="Time Range">
+            <option value="6m" selected>Last 6 Months</option>
+            <option value="12m">Last 12 Months</option>
+            <option value="3m">Last 3 Months</option>
+            <option value="all">All Time</option>
+          </select>
+          <select id="categoryFilter" class="control-select" title="Category">
+            <option value="All">All Categories</option>
+          </select>
+          <select id="countryFilter" class="control-select" title="Country">
+            <option value="All">All Countries</option>
+          </select>
+          <select id="currencyFilter" class="control-select" title="Currency">
+            <option value="GBP" selected>GBP (£)</option>
+            <option value="INR">INR (₹ Lakhs)</option>
+            <option value="USD">USD ($)</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section class="tab-panel active" id="tab-dashboard">
+        <!-- Top KPI Row -->
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-blue">
+            <div class="kpi-left">
+              <div class="kpi-icon-box blue-ico">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26">
+                  <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="kpi-label">Total Customers</div>
+                <div class="kpi-value" id="kpiCustomers">—</div>
+                <div class="kpi-growth" id="kpiCustomersGrowth">—</div>
+              </div>
+            </div>
+            <div class="kpi-spark">
+              <canvas id="sparkCustomers"></canvas>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-green">
+            <div class="kpi-left">
+              <div class="kpi-icon-box green-ico">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26">
+                  <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="kpi-label">Total Orders</div>
+                <div class="kpi-value" id="kpiOrders">—</div>
+                <div class="kpi-growth" id="kpiOrdersGrowth">—</div>
+              </div>
+            </div>
+            <div class="kpi-spark">
+              <canvas id="sparkOrders"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Chart Row -->
+        <div class="charts-grid-mid">
+          <div class="panel-card">
+            <div class="panel-head navy-head">
+              <div class="panel-title">📊 Monthly Sales</div>
+              <select id="monthlyMetricSelect" class="head-select">
+                <option value="revenue" selected>Sales Revenue</option>
+                <option value="orders">Order Volume</option>
+              </select>
+            </div>
+            <div class="panel-body">
+              <div class="chart-wrap">
+                <canvas id="monthlySalesChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head navy-head">
+              <div class="panel-title">🧩 Customer Preferences by Product Category</div>
+            </div>
+            <div class="panel-body">
+              <div class="chart-wrap">
+                <canvas id="categoryPieChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row -->
+        <div class="charts-grid-bot">
+          <div class="panel-card">
+            <div class="panel-head navy-head">
+              <div class="panel-title">📈 Shopping Trends – Repeat vs New Customers</div>
+            </div>
+            <div class="panel-body">
+              <div class="chart-wrap">
+                <canvas id="shoppingTrendsChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head green-head">
+              <div class="panel-title">⭐ Most Popular Product Category</div>
+            </div>
+            <div class="panel-body popular-body">
+              <div class="popular-visual" id="popularIconBox">🏠</div>
+              <div class="popular-info">
+                <div class="popular-cat" id="popularCatName">—</div>
+                <div class="popular-share"><strong id="popularCatShare">—</strong> of total purchases</div>
+                <div class="popular-badge" id="popularCatGrowth">—</div>
+                <div class="popular-sub" id="popularTopProduct">Top Item: —</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live ML Status Strip -->
+        <div class="ml-strip">
+          <div class="ml-strip-left">
+            <span class="ml-badge">WORKING ML MODELS</span>
+            <span class="ml-metrics-inline" id="dashboardMlSummary">
+              Random Forest ROC-AUC: — | Ridge Sales Forecast R²: — | K-Means RFM Silhouette: —
+            </span>
+          </div>
+          <button class="btn-primary" id="jumpToMlBtn">Open Live ML Predictor →</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: SALES -->
+      <section class="tab-panel" id="tab-sales">
+        <div class="stats-row-4">
+          <div class="mini-card">
+            <div class="mini-label">Total Revenue (Filtered)</div>
+            <div class="mini-val" id="salesTotalRev">—</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-label">Avg Order Value</div>
+            <div class="mini-val" id="salesAov">—</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-label">Forecast Model R²</div>
+            <div class="mini-val" id="salesForecastR2">—</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-label">Forecast MAE</div>
+            <div class="mini-val" id="salesForecastMae">—</div>
+          </div>
+        </div>
+
+        <div class="charts-grid-mid">
+          <div class="panel-card">
+            <div class="panel-head navy-head">
+              <div class="panel-title">🌍 Top Markets by Revenue</div>
+            </div>
+            <div class="panel-body">
+              <div class="chart-wrap"><canvas id="countrySalesChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head navy-head">
+              <div class="panel-title">📅 Revenue by Day of Week</div>
+            </div>
+            <div class="panel-body">
+              <div class="chart-wrap"><canvas id="weekdaySalesChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card mt-16">
+          <div class="panel-head green-head">
+            <div class="panel-title">🤖 3-Month ML Revenue Forecast (Ridge Trend + Seasonality)</div>
+          </div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Forecast Month</th>
+                    <th>Predicted Revenue</th>
+                    <th>Lower Confidence Bound</th>
+                    <th>Upper Confidence Bound</th>
+                  </tr>
+                </thead>
+                <tbody id="forecastTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: CUSTOMERS & ML STUDIO -->
+      <section class="tab-panel" id="tab-customers">
+        <!-- ML Model Scorecards -->
+        <div class="stats-row-4" id="mlClassifierCards">
+          <div class="mini-card">
+            <div class="mini-label">Classifier ROC-AUC (Test)</div>
+            <div class="mini-val" id="mlAuc">—</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-label">Classifier Accuracy</div>
+            <div class="mini-val" id="mlAccuracy">—</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-label">F1 Score (60d Repeat)</div>
+            <div class="mini-val" id="mlF1">—</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-label">K-Means Silhouette</div>
+            <div class="mini-val" id="mlSilhouette">—</div>
+          </div>
+        </div>
+
+        <!-- Live Interactive Predictor + Feature Importances -->
+        <div class="charts-grid-mid">
+          <div class="panel-card">
+            <div class="panel-head navy-head">
+              <div class="panel-title">🤖 Live Customer Propensity & Segment Predictor</div>
+            </div>
+            <div class="panel-body">
+              <form id="predictForm" class="predict-form">
+                <div class="form-grid">
+                  <label>
+                    <span>Recency (Days since last order)</span>
+                    <input type="number" id="predRecency" value="18" min="0" max="1000" required />
+                  </label>
+                  <label>
+                    <span>Frequency (Total Orders)</span>
+                    <input type="number" id="predFrequency" value="5" min="1" max="500" required />
+                  </label>
+                  <label>
+                    <span>Monetary (Total Spend £)</span>
+                    <input type="number" id="predMonetary" value="1450" min="1" step="0.01" required />
+                  </label>
+                  <label>
+                    <span>Distinct Products Bought</span>
+                    <input type="number" id="predProducts" value="24" min="1" max="5000" required />
+                  </label>
+                </div>
+                <button type="submit" class="btn-primary full-width">Run ML Prediction</button>
+              </form>
+
+              <div class="pred-result" id="predResultBox">
+                <div class="pred-row">
+                  <div>
+                    <div class="pred-sub">Repeat Purchase Probability (Next 60d)</div>
+                    <div class="pred-big" id="predProbVal">—</div>
+                  </div>
+                  <div class="pred-pills">
+                    <span class="seg-pill" id="predSegmentPill">—</span>
+                    <span class="risk-pill" id="predRiskPill">—</span>
+                  </div>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="predProbBar" style="width: 0%"></div>
+                </div>
+                <div class="pred-action" id="predActionText">Adjust parameters or click any customer below to predict.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head navy-head">
+              <div class="panel-title">🎯 RFM Segments (Recency vs Spend)</div>
+            </div>
+            <div class="panel-body">
+              <div class="chart-wrap"><canvas id="rfmScatterChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Segment Profiles -->
+        <div class="segment-grid mt-16" id="segmentProfilesGrid"></div>
+
+        <!-- Real Customer RFM Table -->
+        <div class="panel-card mt-16">
+          <div class="panel-head navy-head">
+            <div class="panel-title">👥 Real Customers Scored by ML (Click row to test in Predictor)</div>
+            <div class="table-controls">
+              <select id="segmentFilterSelect" class="head-select">
+                <option value="All">All Segments</option>
+                <option value="Champions">Champions</option>
+                <option value="Loyal Customers">Loyal Customers</option>
+                <option value="Potential Loyalists">Potential Loyalists</option>
+                <option value="At-Risk / Hibernating">At-Risk / Hibernating</option>
+              </select>
+              <input type="text" id="customerSearchInput" class="head-input" placeholder="Search ID / Country..." />
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table class="data-table clickable-rows">
+                <thead>
+                  <tr>
+                    <th>Customer ID</th>
+                    <th>Country</th>
+                    <th>Fav Category</th>
+                    <th>Recency (d)</th>
+                    <th>Orders</th>
+                    <th>Total Spend (£)</th>
+                    <th>ML Segment</th>
+                    <th>Repeat Prob</th>
+                    <th>Churn Risk</th>
+                  </tr>
+                </thead>
+                <tbody id="customersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PRODUCTS -->
+      <section class="tab-panel" id="tab-products">
+        <div class="panel-card">
+          <div class="panel-head navy-head">
+            <div class="panel-title">📦 Top Real Products by Revenue</div>
+            <div class="table-controls">
+              <select id="productCategorySelect" class="head-select">
+                <option value="All">All Categories</option>
+              </select>
+              <input type="text" id="productSearchInput" class="head-input" placeholder="Search SKU or name..." />
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Stock Code</th>
+                    <th>Product Description</th>
+                    <th>Category</th>
+                    <th>Units Sold</th>
+                    <th>Orders</th>
+                    <th>Avg Unit Price</th>
+                    <th>Total Revenue</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: REPORTS & CSV UPLOAD -->
+      <section class="tab-panel" id="tab-reports">
+        <div class="charts-grid-mid">
+          <div class="panel-card">
+            <div class="panel-head navy-head">
+              <div class="panel-title">📥 Export Real Analytics & ML Reports (CSV)</div>
+            </div>
+            <div class="panel-body report-actions">
+              <p class="muted">Download clean, ML-scored datasets computed directly from the active retail transactions.</p>
+              <a class="btn-outline" href="/api/reports/export?report_type=customers" download>⬇ Download ML-Scored Customer Segments CSV</a>
+              <a class="btn-outline" href="/api/reports/export?report_type=products" download>⬇ Download Top Products Performance CSV</a>
+              <a class="btn-outline" href="/api/reports/export?report_type=monthly" download>⬇ Download Monthly Sales Summary CSV</a>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head green-head">
+              <div class="panel-title">📤 Upload Your Own Retail CSV (Auto-Retrain ML)</div>
+            </div>
+            <div class="panel-body">
+              <p class="muted">
+                Upload any CSV containing columns: <code>InvoiceNo, StockCode, Description, Quantity, InvoiceDate, UnitPrice, CustomerID</code> (optional: <code>Country</code>).
+              </p>
+              <form id="uploadForm" class="upload-box">
+                <input type="file" id="csvFileInput" accept=".csv" required />
+                <div class="btn-row">
+                  <button type="submit" class="btn-primary">Upload & Retrain Models</button>
+                  <button type="button" class="btn-secondary" id="resetDatasetBtn">Reset to UCI Dataset</button>
+                </div>
+              </form>
+              <div id="uploadStatusMsg" class="upload-status"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SETTINGS -->
+      <section class="tab-panel" id="tab-settings">
+        <div class="panel-card">
+          <div class="panel-head navy-head">
+            <div class="panel-title">⚙️ System, Dataset & Model Configuration</div>
+          </div>
+          <div class="panel-body settings-grid">
+            <div>
+              <h3>Active Dataset Info</h3>
+              <ul class="info-list" id="settingsInfoList">
+                <li>Loading...</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Model Feature Importances (Random Forest)</h3>
+              <div class="chart-wrap-sm"><canvas id="featureImportanceChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
